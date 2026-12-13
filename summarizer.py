@@ -40,6 +40,11 @@ def summarize(text):
         },
         timeout=settings.get("request_timeout_seconds", 60),
     )
-    response.raise_for_status()
+    if not response.ok:
+        detail = response.text.strip()[:500]
+        raise requests.HTTPError(
+            f"{response.status_code} {response.reason} for url: {response.url} | body: {detail}",
+            response=response,
+        )
     data = response.json()
     return data["choices"][0]["message"]["content"]
